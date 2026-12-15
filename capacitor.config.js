@@ -1,5 +1,5 @@
 module.exports = {
   appId: 'com.pangas.notepad',
-  appName: 'PANGAS Notepad',
+  appName: 'Notepad',
   webDir: 'www'
 };
