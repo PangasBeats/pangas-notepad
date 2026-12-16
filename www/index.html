@@ -104,7 +104,7 @@ window.addImage = function(e){
     const note=document.getElementById('noteBody')||document.querySelector('textarea');
     const img=document.createElement('img'); img.id='noteImgPreview'; img.src=r.result;
     img.style.cssText='max-width:100%;border-radius:12px;margin:10px 0;display:block;';
-    if(note) note.parentNode.insertBefore(img, note.nextSibling);
+    if(note) note.parentNode.insertBefore(img, note);
     else document.body.appendChild(img);
     // NO more "Image attached" popup that hides the photo
   };
@@ -160,7 +160,7 @@ let hist=[],histIdx=-1;function undoText(){let ta=document.getElementById('body'
 function redoText(){let ta=document.getElementById('body');document.execCommand('redo')}
 function shareCurrent(){let txt=document.getElementById('title').value+'\n'+document.getElementById('body').value;if(navigator.share)navigator.share({title:'Notepad',text:txt}).catch(()=>{});else{navigator.clipboard.writeText(txt);alert('Copied — share it to WhatsApp / Gmail')}}
 function addImage(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{window._curImg=r.result;let ta=document.getElementById('body');ta.value+='\n\n';};r.readAsDataURL(f)}
-function toggleVoice(){ const inp=document.createElement('input'); inp.type='file'; inp.accept='audio/*'; inp.setAttribute('capture','microphone'); inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ window._curAudio=r.result; const note=document.getElementById('noteBody')||document.querySelector('textarea'); if(note) note.value+="\n[Voice note attached]\n"; const a=document.createElement('audio'); a.controls=true; a.src=r.result; a.style.cssText='width:100%;margin:10px 0;display:block;'; if(note) note.parentNode.insertBefore(a, note.nextSibling); alert('🎤 Voice saved - tap play to listen'); }; r.readAsDataURL(f); }; inp.click(); }
+function toggleVoice(){ const inp=document.createElement('input'); inp.type='file'; inp.accept='audio/*'; inp.setAttribute('capture','microphone'); inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ window._curAudio=r.result; const note=document.getElementById('noteBody')||document.querySelector('textarea'); if(note) note.value+="\n[Voice note attached]\n"; const a=document.createElement('audio'); a.controls=true; a.src=r.result; a.style.cssText='width:100%;margin:10px 0;display:block;'; if(note) note.parentNode.insertBefore(a, note); alert('🎤 Voice saved - tap play to listen'); }; r.readAsDataURL(f); }; inp.click(); }
 function findInNote(q){if(!q)return;let ta=document.getElementById('body');let i=ta.value.toLowerCase().indexOf(q.toLowerCase());if(i>=0){ta.focus();ta.setSelectionRange(i,i+q.length)}}
 function addCategory(){let c=prompt('New category name:');if(!c)return;customCats.push(c);localStorage.setItem('notepad_cats',JSON.stringify(customCats));let sel=document.getElementById('cat');let o=document.createElement('option');o.textContent=c;sel.appendChild(o);alert('Category added: '+c)}
 function setSort2(v){if(v==='color')notes.sort((a,b)=>(a.color||'').localeCompare(b.color||''));if(v==='updated')notes.sort((a,b)=>(b.updated||b.ts)-(a.updated||a.ts));persist();render()}
@@ -211,7 +211,7 @@ function addImageFixed(e){
     const note=document.getElementById('noteBody')||document.querySelector('textarea');
     const img=document.createElement('img'); img.id='noteImgPreview'; img.src=r.result;
     img.style.cssText='max-width:100%;border-radius:12px;margin:10px 0;display:block;';
-    if(note) note.parentNode.insertBefore(img, note.nextSibling);
+    if(note) note.parentNode.insertBefore(img, note);
     else document.body.appendChild(img);
   };
   r.onerror=()=>alert('Could not read photo: '+r.error);
