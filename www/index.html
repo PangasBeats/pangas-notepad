@@ -299,4 +299,25 @@ if(window.visualViewport){
 #imgWrap img, #noteImgPreview{max-height:120px !important;width:100% !important;object-fit:cover !important;}
 </style>
 
+
+<style>
+/* Make Image <label> look exactly like Share / Voice <button> */
+label:has(input[type="file"]){
+  display:inline-flex !important;
+  align-items:center !important;
+  gap:6px !important;
+  background:#FFD700 !important;
+  color:#000 !important;
+  font-weight:bold !important;
+  font-size:16px !important;
+  padding:10px 16px !important;
+  border-radius:999px !important;
+  border:none !important;
+  cursor:pointer !important;
+  box-shadow:0 4px 14px rgba(255,215,0,0.35) !important;
+  margin:4px !important;
+}
+label:has(input[type="file"]) input{display:none !important;}
+</style>
+
 </body></html>
