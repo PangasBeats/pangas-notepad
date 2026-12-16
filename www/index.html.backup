@@ -1,0 +1,175 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Notepad ✏️</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e) fixed;min-height:100vh}
+body.light{background:linear-gradient(135deg,#e0e7ff,#fdf2f8,#fef9c3) fixed;color:#1e1b4b}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(600px 300px at 20% 0%,rgba(255,255,255,.22),transparent),radial-gradient(500px 300px at 90% 30%,rgba(255,212,0,.25),transparent);pointer-events:none}
+.top{position:sticky;top:0;z-index:5;padding:16px 14px 12px;background:rgba(255,255,255,.10);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.22);box-shadow:0 8px 32px rgba(0,0,0,.18)}
+body.light .top{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.7)}
+h1{margin:0 0 12px;font-size:26px;letter-spacing:.3px;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.search,.sel{padding:12px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);backdrop-filter:blur(12px);color:#fff;outline:none;min-width:0}body.light .search,body.light .sel{background:rgba(255,255,255,.65);color:#1e1b4b;border-color:rgba(255,255,255,.8)}
+.search::placeholder{color:rgba(255,255,255,.75)}body.light .search::placeholder{color:#64748b}
+button{border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:11px 14px;font-weight:700;cursor:pointer;background:rgba(255,212,0,.92);color:#1a1a1a;box-shadow:0 6px 20px rgba(255,212,0,.28)}
+.ghost{background:rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(12px)}body.light .ghost{background:rgba(255,255,255,.65);color:#1e1b4b}
+.chips{display:flex;gap:6px;overflow:auto;padding:10px 0}.chip{white-space:nowrap;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(10px);color:#fff;font-size:13px}body.light .chip{background:rgba(255,255,255,.6);color:#334155}.chip.on{background:#ffd400;color:#111;border-color:#ffd400}
+.wrap{padding:16px;position:relative}
+.card{background:rgba(255,255,255,.13);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.28);border-left:6px solid #ffd400;border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+body.light .card{background:rgba(255,255,255,.62);border-color:rgba(255,255,255,.85);box-shadow:0 10px 28px rgba(99,102,241,.12)}
+.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0;white-space:pre-wrap;color:rgba(255,255,255,.85);font-size:14px;line-height:1.55;max-height:90px;overflow:hidden}body.light .card p{color:#475569}
+.meta{font-size:11px;color:rgba(255,255,255,.65);margin-top:9px}body.light .meta{color:#94a3b8}
+.actions{display:flex;gap:6px;margin-top:11px;flex-wrap:wrap}.actions button{padding:8px 11px;font-size:12px}
+.fab{position:fixed;right:18px;bottom:22px;width:60px;height:60px;border-radius:50%;font-size:30px;background:linear-gradient(135deg,#ffd400,#ff9d00);color:#111;box-shadow:0 12px 30px rgba(255,157,0,.45);border:1px solid rgba(255,255,255,.6)}
+.editor{position:fixed;inset:0;background:linear-gradient(135deg,#0f0c29,#302b63);display:none;flex-direction:column;z-index:10}body.light .editor{background:linear-gradient(135deg,#e0e7ff,#fdf2f8)}
+.editor.open{display:flex}.editor input,.editor textarea{width:100%;border:0;outline:0;background:transparent;color:inherit;padding:14px;font-size:16px}.editor input{font-size:23px;font-weight:800;border-bottom:1px solid rgba(255,255,255,.25)}.editor textarea{flex:1;resize:none;line-height:1.65}
+.toolbar{display:flex;gap:6px;padding:12px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.22)}.toolbar button{padding:9px 11px;font-size:12px}.count{padding:0 14px 6px;font-size:12px;color:rgba(255,255,255,.7)}body.light .count{color:#64748b}
+label{font-size:12px;color:rgba(255,255,255,.8)}body.light label{color:#475569}.sel2{width:100%;padding:11px;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)}body.light .sel2{background:rgba(255,255,255,.7);color:#1e1b4b}
+.empty{text-align:center;color:rgba(255,255,255,.75);padding:44px 10px}body.light .empty{color:#64748b}.hidden{display:none!important}
+</style>
+<style>
+.hamburger{font-size:24px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;padding:8px 12px;border-radius:12px}
+.drawer{position:fixed;top:0;left:-300px;width:280px;max-width:85vw;height:100dvh;z-index:100;background:rgba(20,18,45,.92);backdrop-filter:blur(22px) saturate(160%);border-right:1px solid rgba(255,255,255,.25);transition:left .3s ease;padding:18px;display:flex;flex-direction:column;overflow:auto}
+.drawer.open{left:0}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:90;display:none}.overlay.show{display:block}
+.drawer h2{margin:4px 0 14px;font-size:22px}.drawer .ditem{padding:13px 12px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);margin-bottom:8px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between}
+.drawer .ditem:active{background:#ffd400;color:#111}.drawer .sec{font-size:11px;letter-spacing:1px;opacity:.6;margin:14px 0 8px}.drawer .close{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.2);border:0;color:#fff;padding:6px 10px;border-radius:10px}
+</style>
+
+<style>
+/* Dashboard cleanup: menu owns these now - hide duplicates on dashboard */
+.top .row:not(:first-of-type){display:none!important}
+.top .row:first-of-type{display:flex!important}
+</style>
+</head><body>
+<div class="top"><h1>Notepad ✏️</h1>
+<div class="row"><input id="q" class="search" placeholder="🔍 Search notes..."><select id="sort" class="sel" style="flex:0 0 132px"><option value="new">Newest</option><option value="old">Oldest</option><option value="az">A-Z</option><option value="pin">Pinned first</option></select></div>
+<div class="chips" id="chips"></div>
+<div class="row"><button onclick="toggleTheme()">🌙 / ☀️ Theme</button><button class="ghost" onclick="showTrash()">🗑️ Trash (<span id="trashN">0</span>)</button><button class="ghost" onclick="exportNotes()">⬆️ Export</button><button class="ghost" onclick="document.getElementById('imp').click()">⬇️ Import</button><input type="file" id="imp" class="hidden" accept=".json" onchange="importNotes(event)"></div></div>
+<div class="wrap"><div id="list"></div><div id="empty" class="empty hidden">✨ No notes yet.<br>Tap + to write your first glass note.</div></div>
+<button class="fab" onclick="openEditor()">+</button>
+<div class="editor" id="ed"><div class="row" style="padding:12px"><button class="ghost" onclick="closeEditor()">← Back</button><button onclick="saveNote()">💾 Save</button></div>
+<input id="title" placeholder="Title"><div style="padding:0 14px;display:flex;gap:8px"><select id="cat" class="sel2"><option>Personal</option><option>Work</option><option>Ideas</option><option>Shopping</option><option>School</option><option>Other</option></select><select id="color" class="sel2"><option value="#ffd400">Yellow</option><option value="#4ade80">Green</option><option value="#60a5fa">Blue</option><option value="#f472b6">Pink</option><option value="#a78bfa">Purple</option><option value="#fb923c">Orange</option></select></div>
+<div style="padding:10px 14px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="pin" style="width:18px"><label>📌 Pin this note</label><span id="wc" class="count"></span></div>
+<textarea id="body" placeholder="Write your note here...&#10;&#10;Tip: use [ ] for checklists" oninput="updateCount();autoSave()"></textarea>
+<div class="toolbar"><button onclick="insertCheck()">☑️ Add checklist</button><button onclick="copyNote()">📋 Copy</button><button onclick="duplicateNote()">📄 Duplicate</button><button onclick="deleteCurrent()" style="background:rgba(255,90,90,.9);color:#fff">🗑️ Delete</button></div></div>
+<script>
+let notes=JSON.parse(localStorage.getItem('notepad_notes')||'[]');let trash=JSON.parse(localStorage.getItem('notepad_trash')||'[]');let cur=null,filter='All',viewTrash=false;
+const cats=['All','Personal','Work','Ideas','Shopping','School','Other'];
+function persist(){localStorage.setItem('notepad_notes',JSON.stringify(notes));localStorage.setItem('notepad_trash',JSON.stringify(trash));}
+function renderChips(){document.getElementById('chips').innerHTML=cats.map(c=>`<span class="chip ${c===filter?'on':''}" onclick="setFilter('${c}')">${c}</span>`).join('')}
+function setFilter(c){filter=c;viewTrash=false;render()}
+function render(){renderChips();document.getElementById('trashN').textContent=trash.length;let list=viewTrash?trash:notes;let q=(document.getElementById('q').value||'').toLowerCase();
+if(filter!=='All')list=list.filter(n=>n.cat===filter);if(q)list=list.filter(n=>(n.title+n.body).toLowerCase().includes(q));
+let s=document.getElementById('sort').value;list=[...list];if(s==='new')list.sort((a,b)=>b.ts-a.ts);if(s==='old')list.sort((a,b)=>a.ts-b.ts);if(s==='az')list.sort((a,b)=>a.title.localeCompare(b.title));if(s==='pin')list.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.ts-a.ts);
+let el=document.getElementById('list');document.getElementById('empty').classList.toggle('hidden',list.length>0);
+el.innerHTML=list.map((n,i)=>{let idx=(viewTrash?trash:notes).indexOf(n);return `<div class="card" style="border-left-color:${n.color||'#ffd400'}"><h3>${n.pin?'📌 ':''}${escape(n.title||'Untitled')}</h3><p>${escape(n.body||'')}</p><div class="meta">${n.cat} • ${new Date(n.ts).toLocaleString()} • ${countWords(n.body)} words</div><div class="actions">${viewTrash?`<button onclick="restoreNote(${idx})">↩️ Restore</button><button onclick="destroyNote(${idx})" style="background:#ff5a5a;color:#fff">Delete forever</button>`:`<button onclick="openEditor(${idx})">✏️ Edit</button><button onclick="dup(${idx})">📄 Duplicate</button><button onclick="copyText(${idx})">📋 Copy</button><button onclick="moveTrash(${idx})" style="background:#ff5a5a;color:#fff">🗑️ Delete</button>`}</div></div>`}).join('')}
+function escape(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function countWords(t){return (t||'').trim()? (t.trim().split(/\s+/).length):0}
+function openEditor(i){cur=(i==null?null:i);let n=cur==null?{title:'',body:'',cat:'Personal',color:'#ffd400',pin:false}:(viewTrash?trash[cur]:notes[cur]);document.getElementById('title').value=n.title;document.getElementById('body').value=n.body;document.getElementById('cat').value=n.cat||'Personal';document.getElementById('color').value=n.color||'#ffd400';document.getElementById('pin').checked=!!n.pin;document.getElementById('ed').classList.add('open');updateCount()}
+function closeEditor(){document.getElementById('ed').classList.remove('open');cur=null;render()}
+function updateCount(){let b=document.getElementById('body').value;document.getElementById('wc').textContent=countWords(b)+' words • '+b.length+' chars'}
+function autoSave(){if(cur==null)return;let n=notes[cur];if(!n)return;n.title=document.getElementById('title').value;n.body=document.getElementById('body').value;n.cat=document.getElementById('cat').value;n.color=document.getElementById('color').value;n.pin=document.getElementById('pin').checked;persist()}
+function saveNote(){let t=document.getElementById('title').value.trim(),b=document.getElementById('body').value;if(!t&&!b)return alert('Write something first');let obj={title:t||'Untitled',body:b,cat:document.getElementById('cat').value,color:document.getElementById('color').value,pin:document.getElementById('pin').checked,ts:Date.now()};if(cur==null)notes.unshift(obj);else notes[cur]=obj;persist();closeEditor()}
+function moveTrash(i){trash.unshift(notes.splice(i,1)[0]);persist();render()}
+function restoreNote(i){notes.unshift(trash.splice(i,1)[0]);persist();render()}
+function destroyNote(i){if(!confirm('Delete forever?'))return;trash.splice(i,1);persist();render()}
+function dup(i){let c={...notes[i],ts:Date.now(),title:notes[i].title+' (copy)'};notes.unshift(c);persist();render()}
+function duplicateNote(){if(cur==null)return;dup(cur);alert('Duplicated')}
+function copyText(i){navigator.clipboard.writeText((notes[i].title||'')+'\n'+(notes[i].body||''));alert('Copied')}
+function copyNote(){navigator.clipboard.writeText(document.getElementById('title').value+'\n'+document.getElementById('body').value);alert('Copied')}
+function deleteCurrent(){if(cur==null){closeEditor();return}moveTrash(cur);closeEditor()}
+function insertCheck(){let ta=document.getElementById('body');ta.value+=(ta.value?'\n':'')+'[ ] ';ta.focus();updateCount()}
+function showTrash(){viewTrash=!viewTrash;render();if(viewTrash)alert('Trash view — restore or delete forever')}
+function toggleTheme(){document.body.classList.toggle('light');localStorage.setItem('notepad_theme',document.body.classList.contains('light')?'light':'dark')}
+function exportNotes(){let blob=new Blob([JSON.stringify({notes,trash},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='notepad-backup.json';a.click()}
+function importNotes(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);notes=d.notes||d;if(d.trash)trash=d.trash;persist();render();alert('Imported')}catch{alert('Invalid backup')}};r.readAsText(f)}
+document.getElementById('q').addEventListener('input',render);document.getElementById('sort').addEventListener('change',render);
+if(localStorage.getItem('notepad_theme')==='light')document.body.classList.add('light');render();
+</script>
+<!-- ALL FEATURES LAYER -->
+<div id="allFeatures" style="display:none"></div>
+<script>
+// === EVERYTHING ADD-ON ===
+let favs = JSON.parse(localStorage.getItem('notepad_favs')||'[]');
+let customCats = JSON.parse(localStorage.getItem('notepad_cats')||'[]');
+let gridMode = localStorage.getItem('notepad_grid')||'list';
+let fontSize = localStorage.getItem('notepad_font')||'16';
+let pinCode = localStorage.getItem('notepad_pin')||'';
+let lockedIds = JSON.parse(localStorage.getItem('notepad_locked')||'[]');
+// Auto-empty trash >30 days
+(function(){let now=Date.now();trash=trash.filter(t=>now-(t.ts||now)<30*864e5);persist();})();
+// Auto-backup daily (stored)
+(function(){let today=new Date().toDateString();if(localStorage.getItem('notepad_lastbackup')!==today){localStorage.setItem('notepad_autobackup',JSON.stringify({notes,trash,date:today}));localStorage.setItem('notepad_lastbackup',today);}})();
+// Reminders check every 30s
+setInterval(()=>{let now=Date.now();notes.forEach(n=>{if(n.reminder && !n.reminded && now>=new Date(n.reminder).getTime()){n.reminded=true;persist();alert('⏰ Reminder: '+(n.title||'Note'))}})},30000);
+// Extend save to include extras
+let _origSave = saveNote;
+saveNote = function(){let extraEls={reminder:document.getElementById('reminder')?.value||'',tags:document.getElementById('tags')?.value||'',fav:document.getElementById('favChk')?.checked||false,img:window._curImg||'',audio:window._curAudio||'',updated:Date.now()};_origSave();if(notes[0]||notes.length){} // new note is at top or edited - attach extras to most recent matching title
+let t=document.getElementById('title').value.trim()||'Untitled';let idx=notes.findIndex(n=>n.title===t);if(idx>=0){Object.assign(notes[idx],extraEls);persist();render();}}
+// UI: inject controls into top bar after load
+window.addEventListener('load',()=>{
+ let top=document.querySelector('.top');
+ let div=document.createElement('div');div.className='row';div.style.marginTop='8px';
+ div.innerHTML=`<button class="ghost" onclick="toggleView()">🔲 Grid/List</button><select class="sel" id="fontSel" onchange="setFont(this.value)"><option value="14">Font Small</option><option value="16">Font Medium</option><option value="20">Font Large</option></select><button class="ghost" onclick="showArchive()">📦 Archive</button><button class="ghost" onclick="showFavs()">⭐ Favourites</button><button class="ghost" onclick="setPin()">🔒 Set PIN</button><button class="ghost" onclick="cloudSync()">☁️ Cloud Backup</button><span id="noteCount" style="padding:10px;font-weight:700"></span>`;
+ top.appendChild(div);
+ let ed=document.querySelector('.editor');
+ let extra2=document.createElement('div');extra2.style.cssText='padding:0 14px;display:flex;gap:6px;flex-wrap:wrap';
+ extra2.innerHTML=`<input id="tags" placeholder="#tags e.g. #work #idea" style="flex:1;padding:10px;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)"><input type="datetime-local" id="reminder" style="padding:10px;border-radius:10px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="favChk">⭐ Favourite</label><button onclick="formatText('bold')">B</button><button onclick="formatText('italic')">I</button><button onclick="formatText('underline')">U</button><button onclick="undoText()">↩️ Undo</button><button onclick="redoText()">↪️ Redo</button><button onclick="shareCurrent()">📤 Share</button><label>🖼️ Image <input type="file" accept="image/*" onchange="addImage(event)" style="display:none"></label><button onclick="toggleVoice()">🎤 Voice</button><input id="findIn" placeholder="Find in note..." oninput="findInNote(this.value)" style="padding:10px;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)">`;
+ ed.insertBefore(extra2, ed.querySelector('textarea'));
+ document.getElementById('fontSel').value=fontSize;applyFont();
+ let arch=document.createElement('div');arch.className='row';arch.style.marginTop='8px';arch.innerHTML=`<button class="ghost" onclick="addCategory()">➕ Add Category</button><select class="sel" id="sort2" onchange="setSort2(this.value)"><option value="">Sort: default</option><option value="color">Sort by Colour</option><option value="updated">Last Edited</option></select>`;
+ top.appendChild(arch);updateCountLabel();
+});
+function updateCountLabel(){let el=document.getElementById('noteCount');if(el)el.textContent='📝 '+notes.length+' notes • '+trash.length+' in trash';}
+function setFont(v){fontSize=v;localStorage.setItem('notepad_font',v);applyFont()}
+function applyFont(){let ta=document.getElementById('body');if(ta)ta.style.fontSize=fontSize+'px'}
+function toggleView(){gridMode=gridMode==='list'?'grid':'list';localStorage.setItem('notepad_grid',gridMode);let l=document.getElementById('list');if(l)l.style.display=gridMode;render();alert('View: '+gridMode)}
+function showArchive(){let a=notes.filter(n=>n.archived);alert('📦 Archived ('+a.length+'):\n'+a.map(n=>n.title).join('\n')+'\n\nTap Edit > Archive button to archive/unarchive.');}
+function showFavs(){let f=notes.filter(n=>n.fav);alert('⭐ Favourites ('+f.length+'):\n'+f.map(n=>n.title).join('\n'))}
+function setPin(){let p=prompt('Set 4-digit PIN for private notes (leave empty to remove):',pinCode||'');if(p===null)return;pinCode=p;localStorage.setItem('notepad_pin',p);alert(p?'PIN set':'PIN removed')}
+function askPinIfLocked(n){if(!n||!n.locked)return true;let p=prompt('🔒 This note is locked. Enter PIN:');return p===pinCode&&pinCode!==''}
+function cloudSync(){localStorage.setItem('notepad_cloud',JSON.stringify({notes,trash,at:new Date().toISOString()}));exportNotes();alert('☁️ Cloud backup saved locally + exported file. In APK, this also keeps a copy in localStorage so you can restore after reinstall if you Import it.')}
+function formatText(t){let ta=document.getElementById('body');let s=ta.selectionStart,e=ta.selectionEnd,sel=ta.value.slice(s,e)||'text';let wrap=t==='bold'?'**'+sel+'**':t==='italic'?'*'+sel+'*':'__'+sel+'__';ta.setRangeText(wrap,s,e,'end');updateCount()}
+let hist=[],histIdx=-1;function undoText(){let ta=document.getElementById('body');document.execCommand('undo')}
+function redoText(){let ta=document.getElementById('body');document.execCommand('redo')}
+function shareCurrent(){let txt=document.getElementById('title').value+'\n'+document.getElementById('body').value;if(navigator.share)navigator.share({title:'Notepad',text:txt}).catch(()=>{});else{navigator.clipboard.writeText(txt);alert('Copied — share it to WhatsApp / Gmail')}}
+function addImage(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{window._curImg=r.result;let ta=document.getElementById('body');ta.value+='\n[Image attached]\n';alert('🖼️ Image attached')};r.readAsDataURL(f)}
+let mediaRec=null,audioChunks=[];function toggleVoice(){if(mediaRec&&mediaRec.state==='recording'){mediaRec.stop();alert('🎤 Voice saved');return}navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{mediaRec=new MediaRecorder(s);audioChunks=[];mediaRec.ondataavailable=e=>audioChunks.push(e.data);mediaRec.onstop=()=>{let b=new Blob(audioChunks);let r=new FileReader();r.onload=()=>{window._curAudio=r.result};r.readAsDataURL(b)};mediaRec.start();alert('🎤 Recording... tap again to stop')}).catch(()=>alert('Mic not allowed'))}
+function findInNote(q){if(!q)return;let ta=document.getElementById('body');let i=ta.value.toLowerCase().indexOf(q.toLowerCase());if(i>=0){ta.focus();ta.setSelectionRange(i,i+q.length)}}
+function addCategory(){let c=prompt('New category name:');if(!c)return;customCats.push(c);localStorage.setItem('notepad_cats',JSON.stringify(customCats));let sel=document.getElementById('cat');let o=document.createElement('option');o.textContent=c;sel.appendChild(o);alert('Category added: '+c)}
+function setSort2(v){if(v==='color')notes.sort((a,b)=>(a.color||'').localeCompare(b.color||''));if(v==='updated')notes.sort((a,b)=>(b.updated||b.ts)-(a.updated||a.ts));persist();render()}
+// Confirm delete override
+let _origTrash=moveTrash;moveTrash=function(i){if(!confirm('Move this note to Trash? You can restore it later.'))return;_origTrash(i);updateCountLabel();}
+// Patch render to show fav/archive/lock/tags + updated + image
+let _origRender=render;render=function(){_origRender();updateCountLabel();let cards=document.querySelectorAll('.card');cards.forEach((c,idx)=>{let n=notes[idx];if(!n)return;let extra=`<div class="meta">${n.fav?'⭐ Favourite • ':''}${n.locked?'🔒 Locked • ':''}${n.archived?'📦 Archived • ':''}${n.tags?'🏷️ '+n.tags+' • ':''}${n.updated?'Edited '+new Date(n.updated).toLocaleString()+' • ':''}${n.img?'🖼️ Image • ':''}${n.audio?'🎤 Voice • ':''}${n.reminder?'⏰ '+n.reminder:''}</div>`;c.insertAdjacentHTML('beforeend',extra);});}
+</script>
+
+<div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer">
+<button class="close" onclick="closeDrawer()">✕</button>
+<h2>Notepad ✏️</h2>
+<div class="sec">NOTES</div>
+<div class="ditem" onclick="goHome()">📝 All Notes <span id="dAll">0</span></div>
+<div class="ditem" onclick="showFavs();closeDrawer()">⭐ Favourites</div>
+<div class="ditem" onclick="showArchive();closeDrawer()">📦 Archive</div>
+<div class="ditem" onclick="showTrash();closeDrawer()">🗑️ Trash <span id="dTrash">0</span></div>
+<div class="sec">CATEGORIES</div>
+<div id="dCats"></div>
+<div class="ditem" onclick="addCategory()">➕ Add Category</div>
+<div class="sec">SETTINGS</div>
+<div class="ditem" onclick="toggleTheme()">🌙 / ☀️ Theme</div>
+<div class="ditem" onclick="toggleView()">🔲 Grid / List View</div>
+<div class="ditem" onclick="setPin()">🔒 Set PIN / Lock</div>
+<div class="ditem" onclick="exportNotes();closeDrawer()">⬆️ Export Backup</div>
+<div class="ditem" onclick="document.getElementById('imp').click()">⬇️ Import Backup</div>
+<div class="ditem" onclick="cloudSync();closeDrawer()">☁️ Cloud Backup</div>
+<div class="sec">ABOUT</div>
+<div style="font-size:12px;opacity:.7;line-height:1.6">PANGAS Notepad<br>Glass Edition • Offline First<br>Notes stay on your phone</div>
+</aside>
+<script>
+function openDrawer(){document.getElementById('drawer').classList.add('open');document.getElementById('overlay').classList.add('show');updateDrawerCounts();}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+function updateDrawerCounts(){let a=document.getElementById('dAll');if(a)a.textContent=notes.length;let t=document.getElementById('dTrash');if(t)t.textContent=trash.length;let c=document.getElementById('dCats');if(c)c.innerHTML=cats.concat(customCats).filter(x=>x!=='All').map(x=>`<div class="ditem" onclick="setFilter('${x}');closeDrawer()">📁 ${x}</div>`).join('');}
+function goHome(){filter='All';viewTrash=false;render();closeDrawer();}
+// add hamburger into top header
+window.addEventListener('load',()=>{let h=document.querySelector('.top h1');if(h&&!document.getElementById('hamBtn')){h.innerHTML=`<button id="hamBtn" class="hamburger" onclick="openDrawer()">☰</button> `+h.innerHTML;}});
+</script>
+</body></html>
