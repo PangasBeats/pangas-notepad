@@ -290,4 +290,13 @@ if(window.visualViewport){
 }
 </script>
 <div id="floatBox"><button id="floatClose" onclick="document.getElementById('floatBox').classList.remove('show')">✕ Hide</button><div style="color:#FFD700;font-size:12px;margin-bottom:4px;">✍️ Typing — floating box</div><textarea id="floatInput" placeholder="Type here..."></textarea></div>
+<!-- FINAL FLOAT FIX -->
+
+<style>
+#floatBox{position:fixed !important;left:8px !important;right:8px !important;bottom:8px !important;top:auto !important;height:190px !important;max-height:190px !important;min-height:0 !important;overflow:hidden !important;z-index:9999 !important;}
+#floatInput{height:110px !important;min-height:110px !important;max-height:110px !important;padding:8px !important;padding-bottom:8px !important;margin:0 !important;overflow-y:auto !important;font-size:16px !important;}
+#imgWrap{max-height:120px !important;overflow:hidden !important;}
+#imgWrap img, #noteImgPreview{max-height:120px !important;width:100% !important;object-fit:cover !important;}
+</style>
+
 </body></html>
