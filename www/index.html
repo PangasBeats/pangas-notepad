@@ -43,6 +43,12 @@ input,select,textarea{max-width:100%;font-size:16px !important;}
 #noteImgPreview.expanded{max-height:none !important;}
 html,body{overflow-y:auto !important;}
 #noteBody, textarea{position:relative;z-index:2;background:#1a1a3a;}
+
+#floatBox{position:fixed !important;left:8px;right:8px;bottom:8px;z-index:9999 !important;background:#1a1a3a;border:2px solid #FFD700;border-radius:16px;padding:10px;box-shadow:0 -4px 20px rgba(0,0,0,0.6);display:none;}
+#floatBox.show{display:block;}
+#floatInput{width:100%;min-height:90px;max-height:180px;background:transparent;border:none;outline:none;color:white;font-size:16px;resize:none;}
+#floatClose{float:right;background:#FFD700;color:black;border:none;border-radius:20px;padding:4px 12px;font-weight:bold;}
+
 </style>
 <style>
 .hamburger{font-size:24px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;padding:8px 12px;border-radius:12px}
@@ -248,5 +254,40 @@ if(window.visualViewport){ window.visualViewport.addEventListener('resize', ()=>
   const n=document.getElementById('noteBody')||document.querySelector('textarea');
   if(n && document.activeElement===n) n.scrollIntoView({block:'center'});
 });}
+
+// Floating typing box - always above keyboard
+const _main = ()=>document.getElementById('noteBody')||document.querySelector('textarea');
+const _float = ()=>document.getElementById('floatInput');
+const _box = ()=>document.getElementById('floatBox');
+// When you tap main box, open floating box
+document.addEventListener('focusin', e=>{
+  if(e.target && (e.target.id==='noteBody' || e.target.tagName==='TEXTAREA' && e.target.id!=='floatInput')){
+    const f=_float(); if(f) f.value=e.target.value;
+    const b=_box(); if(b) b.classList.add('show');
+  }
+});
+// Typing in floating box updates main box live
+document.addEventListener('input', e=>{
+  if(e.target && e.target.id==='floatInput'){
+    const m=_main(); if(m){ m.value=e.target.value; m.dispatchEvent(new Event('input',{bubbles:true})); }
+  }
+  if(e.target && e.target.id==='noteBody'){
+    const f=_float(); if(f && document.activeElement!==f) f.value=e.target.value;
+  }
+});
+// Hide floating box when keyboard closes / tap outside
+document.addEventListener('click', e=>{
+  if(e.target && e.target.id==='floatClose') return;
+});
+if(window.visualViewport){
+  let _lastH=window.visualViewport.height;
+  window.visualViewport.addEventListener('resize', ()=>{
+    const b=_box(); if(!b) return;
+    // Keyboard opened = viewport got smaller -> show floating box
+    if(window.visualViewport.height < window.innerHeight - 100) b.classList.add('show');
+    _lastH=window.visualViewport.height;
+  });
+}
 </script>
+<div id="floatBox"><button id="floatClose" onclick="document.getElementById('floatBox').classList.remove('show')">✕ Hide</button><div style="color:#FFD700;font-size:12px;margin-bottom:4px;">✍️ Typing — floating box</div><textarea id="floatInput" placeholder="Type here..."></textarea></div>
 </body></html>
