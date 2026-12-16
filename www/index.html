@@ -288,6 +288,42 @@ if(window.visualViewport){
     _lastH=window.visualViewport.height;
   });
 }
+
+window.toggleVoice = function(){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='audio/*';
+  inp.onchange=()=>{
+    const f=inp.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{
+      window._curAudio=r.result;
+      const note=document.getElementById('noteBody')||document.querySelector('textarea');
+      if(note && !note.value.includes('[Voice note]')) note.value += "\n[Voice note]\n";
+      // Remove old player if any
+      const old=document.getElementById('voicePlayer'); if(old) old.remove();
+      const a=document.createElement('audio');
+      a.id='voicePlayer'; a.controls=true; a.src=r.result;
+      a.style.cssText='width:100%;height:54px;margin:10px 0;display:block;background:#1a1a3a;border-radius:12px;';
+      const wrap=document.getElementById('imgWrap');
+      if(wrap) wrap.appendChild(a);
+      else if(note) note.parentNode.insertBefore(a, note);
+      else document.body.appendChild(a);
+      alert('🎤 Voice saved - tap ▶ play below');
+    };
+    r.readAsDataURL(f);
+  };
+  inp.click();
+};
+
+// Force floating box small - inline style beats all CSS
+setInterval(()=>{
+  const b=document.getElementById('floatBox');
+  if(b && b.classList.contains('show')){
+    b.style.setProperty('height','190px','important');
+    b.style.setProperty('max-height','190px','important');
+    const inp=document.getElementById('floatInput');
+    if(inp){ inp.style.setProperty('height','110px','important'); inp.style.setProperty('min-height','110px','important'); inp.style.setProperty('max-height','110px','important'); inp.style.setProperty('padding-bottom','8px','important'); }
+  }
+}, 500);
 </script>
 <div id="floatBox"><button id="floatClose" onclick="document.getElementById('floatBox').classList.remove('show')">✕ Hide</button><div style="color:#FFD700;font-size:12px;margin-bottom:4px;">✍️ Typing — floating box</div><textarea id="floatInput" placeholder="Type here..."></textarea></div>
 <!-- FINAL FLOAT FIX -->
