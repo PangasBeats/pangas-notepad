@@ -84,6 +84,33 @@ function exportNotes(){let blob=new Blob([JSON.stringify({notes,trash},null,2)],
 function importNotes(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);notes=d.notes||d;if(d.trash)trash=d.trash;persist();render();alert('Imported')}catch{alert('Invalid backup')}};r.readAsText(f)}
 document.getElementById('q').addEventListener('input',render);document.getElementById('sort').addEventListener('change',render);
 if(localStorage.getItem('notepad_theme')==='light')document.body.classList.add('light');render();
+
+window.addImage = function(e){
+  // Works both ways: <input onchange="addImage(event)"> AND addImage()
+  let file = null;
+  if(e && e.target && e.target.files && e.target.files[0]) file = e.target.files[0];
+  if(!file){
+    const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+    inp.onchange=(ev)=>window.addImage(ev); inp.click(); return;
+  }
+  const r=new FileReader();
+  r.onload=()=>{
+    // Save it under EVERY name the save function might look for
+    window._curImg=r.result; window._curImage=r.result; window._img=r.result;
+    window._attachedImages=window._attachedImages||[]; window._attachedImages.push(r.result);
+    // Remove old preview if any
+    const old=document.getElementById('noteImgPreview'); if(old) old.remove();
+    // Show the REAL photo in the note right now
+    const note=document.getElementById('noteBody')||document.querySelector('textarea');
+    const img=document.createElement('img'); img.id='noteImgPreview'; img.src=r.result;
+    img.style.cssText='max-width:100%;border-radius:12px;margin:10px 0;display:block;';
+    if(note) note.parentNode.insertBefore(img, note.nextSibling);
+    else document.body.appendChild(img);
+    // NO more "Image attached" popup that hides the photo
+  };
+  r.readAsDataURL(file);
+};
+
 </script>
 <!-- ALL FEATURES LAYER -->
 <div id="allFeatures" style="display:none"></div>
@@ -113,7 +140,7 @@ window.addEventListener('load',()=>{
  top.appendChild(div);
  let ed=document.querySelector('.editor');
  let extra2=document.createElement('div');extra2.style.cssText='padding:0 14px;display:flex;gap:6px;flex-wrap:wrap';
- extra2.innerHTML=`<input id="tags" placeholder="#tags e.g. #work #idea" style="flex:1;padding:10px;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)"><input type="datetime-local" id="reminder" style="padding:10px;border-radius:10px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="favChk">⭐ Favourite</label><button onclick="formatText('bold')">B</button><button onclick="formatText('italic')">I</button><button onclick="formatText('underline')">U</button><button onclick="undoText()">↩️ Undo</button><button onclick="redoText()">↪️ Redo</button><button onclick="shareCurrent()">📤 Share</button><label>🖼️ Image <input type="file" accept="image/*" onchange="addImage(event)" style="display:none"></label><button onclick="toggleVoice()">🎤 Voice</button><input id="findIn" placeholder="Find in note..." oninput="findInNote(this.value)" style="padding:10px;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)">`;
+ extra2.innerHTML=`<input id="tags" placeholder="#tags e.g. #work #idea" style="flex:1;padding:10px;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)"><input type="datetime-local" id="reminder" style="padding:10px;border-radius:10px"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="favChk">⭐ Favourite</label><button onclick="undoText()">↩️ Undo</button><button onclick="redoText()">↪️ Redo</button><button onclick="shareCurrent()">📤 Share</button><label>🖼️ Image <input type="file" accept="image/*" onchange="addImage(event)" style="display:none"></label><button onclick="toggleVoice()">🎤 Voice</button><input id="findIn" placeholder="Find in note..." oninput="findInNote(this.value)" style="padding:10px;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)">`;
  ed.insertBefore(extra2, ed.querySelector('textarea'));
  document.getElementById('fontSel').value=fontSize;applyFont();
  let arch=document.createElement('div');arch.className='row';arch.style.marginTop='8px';arch.innerHTML=`<button class="ghost" onclick="addCategory()">➕ Add Category</button><select class="sel" id="sort2" onchange="setSort2(this.value)"><option value="">Sort: default</option><option value="color">Sort by Colour</option><option value="updated">Last Edited</option></select>`;
