@@ -24,20 +24,25 @@ body.light .card{background:rgba(255,255,255,.62);border-color:rgba(255,255,255,
 label{font-size:12px;color:rgba(255,255,255,.8)}body.light label{color:#475569}.sel2{width:100%;padding:11px;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)}body.light .sel2{background:rgba(255,255,255,.7);color:#1e1b4b}
 .empty{text-align:center;color:rgba(255,255,255,.75);padding:44px 10px}body.light .empty{color:#64748b}.hidden{display:none!important}
 #noteBody, textarea{ padding-bottom:280px !important; scroll-margin-bottom:280px; }
-html,body{overflow-y:auto !important;height:auto !important;} #noteImgPreview{max-height:240px !important;object-fit:cover;}
+html,body{overflow-y:auto !important;height:auto !important;} #noteImgPreview{max-height:120px !important;object-fit:cover;}
 
 /* --- PANGAS MOBILE VERSION --- */
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html,body{width:100%;max-width:480px;margin:0 auto;overflow-x:hidden;overflow-y:auto !important;height:auto !important;background:#0f0f2a;}
 body{padding:0 0 120px 0 !important;padding-bottom:calc(120px + env(safe-area-inset-bottom)) !important;}
 img{max-width:100%;height:auto;}
-#noteImgPreview{width:100% !important;max-height:240px !important;object-fit:cover;border-radius:12px;margin:10px 0;display:block;}
+#noteImgPreview{width:100% !important;max-height:120px !important;object-fit:cover;border-radius:12px;margin:10px 0;display:block;}
 button{max-width:100%;white-space:nowrap;flex-shrink:0;}
 input,select,textarea{max-width:100%;font-size:16px !important;}
 #noteBody, textarea{width:100% !important;min-height:220px !important;padding-bottom:280px !important;}
 /* Toolbar wraps on phone instead of going off-screen */
 .toolbar, .actions, .row{flex-wrap:wrap !important;gap:8px !important;}
 
+
+#noteImgPreview{max-height:120px !important;object-fit:cover;cursor:pointer;}
+#noteImgPreview.expanded{max-height:none !important;}
+html,body{overflow-y:auto !important;}
+#noteBody, textarea{position:relative;z-index:2;background:#1a1a3a;}
 </style>
 <style>
 .hamburger{font-size:24px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;padding:8px 12px;border-radius:12px}
@@ -117,7 +122,7 @@ window.addImage = function(e){
     // Show the REAL photo in the note right now
     const note=document.getElementById('noteBody')||document.querySelector('textarea');
     const img=document.createElement('img'); img.id='noteImgPreview'; img.src=r.result;
-    img.style.cssText='max-width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin:10px 0;display:block;';
+    img.style.cssText='max-width:100%;max-height:120px;object-fit:cover;border-radius:12px;margin:10px 0;display:block;';
     if(note) note.parentNode.insertBefore(img, note);
     else document.body.appendChild(img);
     // NO more "Image attached" popup that hides the photo
@@ -224,7 +229,7 @@ function addImageFixed(e){
     const old=document.getElementById('noteImgPreview'); if(old) old.remove();
     const note=document.getElementById('noteBody')||document.querySelector('textarea');
     const img=document.createElement('img'); img.id='noteImgPreview'; img.src=r.result;
-    img.style.cssText='max-width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin:10px 0;display:block;';
+    img.style.cssText='max-width:100%;max-height:120px;object-fit:cover;border-radius:12px;margin:10px 0;display:block;';
     if(note) note.parentNode.insertBefore(img, note);
     else document.body.appendChild(img);
   };
@@ -232,5 +237,16 @@ function addImageFixed(e){
   r.readAsDataURL(file);
 }
 window.addImageFixed=addImageFixed;
+
+document.addEventListener('click', e=>{ if(e.target && e.target.id==='noteImgPreview') e.target.classList.toggle('expanded'); });
+document.addEventListener('focusin', e=>{
+  if(e.target && (e.target.id==='noteBody' || e.target.tagName==='TEXTAREA')){
+    setTimeout(()=>{ e.target.scrollIntoView({block:'center', behavior:'smooth'}); window.scrollTo(0, e.target.offsetTop - 120); }, 300);
+  }
+});
+if(window.visualViewport){ window.visualViewport.addEventListener('resize', ()=>{
+  const n=document.getElementById('noteBody')||document.querySelector('textarea');
+  if(n && document.activeElement===n) n.scrollIntoView({block:'center'});
+});}
 </script>
 </body></html>
